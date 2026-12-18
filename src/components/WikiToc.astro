@@ -1,0 +1,21 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+const { headings } = Astro.props as { headings: Heading[] };
+const items = headings.filter(({ depth }) => depth >= 2 && depth <= 4);
+---
+
+{items.length > 0 && (
+  <nav class="wiki-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      {items.map(({ depth, slug, text }) => (
+        <li style={`--toc-depth: ${depth - 2}`}><a href={`#${slug}`}>{text}</a></li>
+      ))}
+    </ol>
+  </nav>
+)}

@@ -1,0 +1,113 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import DesktopNotice from "../components/DesktopNotice.astro";
+import SiteNav from "../components/SiteNav.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  currentPage?: string;
+  canonicalUrl?: string;
+  socialImage?: string;
+  socialImageAlt?: string;
+  socialType?: "website" | "article";
+  publishedDate?: Date;
+  updatedDate?: Date;
+  tags?: string[];
+  noIndex?: boolean;
+  wide?: boolean;
+}
+
+const {
+  title = "ImMalloy — a little home on the internet",
+  description = "A little home for ImMalloy's art, writing, and projects.",
+  currentPage = "",
+  canonicalUrl,
+  socialImage = "/images/about/el-negro-malloy.png",
+  socialImageAlt = "Malloy reclining in a blue jacket with one hand raised",
+  socialType = "website",
+  publishedDate,
+  updatedDate,
+  tags = [],
+  noIndex = false,
+  wide = false,
+} = Astro.props;
+const canonical = canonicalUrl
+  ? new URL(canonicalUrl, Astro.site ?? Astro.url).toString()
+  : Astro.site
+    ? new URL(Astro.url.pathname, Astro.site).toString()
+    : undefined;
+const absoluteSocialImage = socialImage
+  ? new URL(socialImage, Astro.site ?? Astro.url).toString()
+  : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e1320" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content="ImMalloy" />
+    <meta property="og:type" content={socialType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {absoluteSocialImage && <meta property="og:image" content={absoluteSocialImage} />}
+    {socialImageAlt && <meta property="og:image:alt" content={socialImageAlt} />}
+    {socialType === "article" && publishedDate && <meta property="article:published_time" content={publishedDate.toISOString()} />}
+    {socialType === "article" && updatedDate && <meta property="article:modified_time" content={updatedDate.toISOString()} />}
+    {socialType === "article" && tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content={absoluteSocialImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:site" content="@immalloy" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {absoluteSocialImage && <meta name="twitter:image" content={absoluteSocialImage} />}
+    {socialImageAlt && <meta name="twitter:image:alt" content={socialImageAlt} />}
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="alternate" type="application/rss+xml" title="ImMalloy blog RSS feed" href="/rss.xml" />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <div class="site-wallpaper" transition:persist="site-wallpaper" aria-hidden="true"></div>
+    <DesktopNotice />
+    <div class:list={["site-shell", { "site-shell--wide": wide }]}>
+      <SiteNav currentPage={currentPage} />
+      <slot />
+    </div>
+  </body>
+</html>
+
+<script>
+  const wallpaper = document.querySelector<HTMLElement>(".site-wallpaper");
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const syncWallpaperMotion = () => {
+    if (!wallpaper) return;
+
+    let animation = wallpaper.getAnimations().find(({ id }) => id === "site-wallpaper-scroll");
+    if (!animation && !motionPreference.matches) {
+      animation = wallpaper.animate(
+        [{ transform: "translateY(0)" }, { transform: "translateY(-56.25vw)" }],
+        { duration: 90_000, iterations: Infinity, easing: "linear" },
+      );
+      animation.id = "site-wallpaper-scroll";
+    }
+
+    if (animation) {
+      if (motionPreference.matches) animation.pause();
+      else animation.play();
+    }
+  };
+
+  syncWallpaperMotion();
+  motionPreference.addEventListener("change", syncWallpaperMotion);
+</script>

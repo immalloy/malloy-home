@@ -1,0 +1,13 @@
+---
+import SectionPage from "../components/SectionPage.astro";
+import { sections } from "../data/site";
+const page = sections.about;
+---
+<SectionPage
+  {...page}
+  currentPage="about"
+  characterArt={{
+    src: "/images/about/el-negro-malloy.png",
+    alt: "Malloy reclining in a blue jacket with one hand raised",
+  }}
+/>

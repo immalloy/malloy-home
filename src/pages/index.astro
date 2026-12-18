@@ -1,104 +1,25 @@
 ---
-const title = "Under Maintenance | ImMalloy";
-const description = "ImMalloy is having a little tidy-up. Visit WeekBox and FunkinArchive, or find me on X and Ko-fi.";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import KofiButton from "../components/KofiButton.astro";
+import { homepage } from "../data/site";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>{title}</title>
-    <style>
-      body {
-        margin: 0;
-        background: #fff;
-        color: #111;
-        font: 1rem/1.5 system-ui, sans-serif;
-      }
-
-      main {
-        display: grid;
-        min-height: 100vh;
-        min-height: 100svh;
-        padding: 1.5rem;
-        place-items: center;
-      }
-
-      article {
-        width: min(100%, 48rem);
-        text-align: center;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(2.25rem, 11vw, 7rem);
-        font-weight: 900;
-        letter-spacing: -0.05em;
-        line-height: 0.95;
-      }
-
-      p {
-        margin: 1.5rem 0;
-      }
-
-      h2 {
-        margin: 2.5rem 0 0.75rem;
-        font-size: 1.25rem;
-      }
-
-      a {
-        color: inherit;
-        text-underline-offset: 0.2em;
-      }
-
-      .social-links {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.75rem;
-      }
-
-      .social-links a {
-        display: inline-flex;
-        min-height: 44px;
-        align-items: center;
-        justify-content: center;
-        padding: 0.6rem 0.9rem;
-        border: 1px solid #111;
-        border-radius: 4px;
-        background: #111;
-        color: #fff;
-        font-weight: 600;
-        text-decoration: none;
-      }
-
-      .social-links a:hover {
-        background: #fff;
-        color: #111;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <article>
-        <h1>UNDER<br />MAINTENANCE</h1>
-        <p>We’re giving things a little tidy-up. Thanks for stopping by!</p>
-
-        <h2>Visit our subpages!</h2>
-        <p>
-          <a href="https://weekbox.immalloy.com">WeekBox Site</a><br />
-          <a href="https://funkinarchive.immalloy.com">FunkinArchive</a>
-        </p>
-
-        <nav class="social-links" aria-label="Social and support links">
-          <a href="https://x.com/immalloy">Follow me on X</a>
-          <a href="https://ko-fi.com/immalloy">Support me on Ko-fi</a>
-        </nav>
+<SiteLayout title={homepage.title} description={homepage.description} currentPage="home">
+  <main class="page-main home-main">
+    <section class="hero" aria-labelledby="welcome-title">
+      <article class="intro-panel">
+        <h1 id="welcome-title">{homepage.title}</h1>
+        {homepage.welcome.map((paragraph) => <p class="intro-copy">{paragraph}</p>)}
+        <KofiButton />
+        <img
+          class="welcome-sticker"
+          src="/images/home/tiensunhamay.gif"
+          alt="A small dog dancing with drumsticks"
+          width="103"
+          height="112"
+          decoding="async"
+        />
       </article>
-    </main>
-  </body>
-</html>
+    </section>
+  </main>
+</SiteLayout>

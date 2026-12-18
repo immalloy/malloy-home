@@ -1,0 +1,30 @@
+---
+import type { Character } from "../utils/wiki";
+import { characterHref } from "../utils/wiki";
+
+interface Props {
+  characters: Character[];
+  compact?: boolean;
+  showFeatured?: boolean;
+}
+
+const { characters, compact = false, showFeatured = true } = Astro.props;
+---
+
+{characters.length > 0 && (
+  <ul class:list={["character-gallery", { "character-gallery--compact": compact }]}>
+    {characters.map(({ id, data }) => (
+      <li>
+        <a class="character-tile" href={characterHref(id)} data-character-world={data.world ?? "standalone"}>
+          {data.portrait ? (
+            <img src={data.portrait} alt={data.portraitAlt} loading="lazy" />
+          ) : (
+            <span class="character-tile-placeholder" aria-hidden="true"></span>
+          )}
+          <span class="character-tile-name">{data.name}</span>
+          {showFeatured && data.featured && <span class="character-featured">Featured</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

@@ -1,0 +1,9 @@
+---
+const { warnings } = Astro.props as { warnings: string[] };
+---
+
+{warnings.length > 0 && (
+  <aside class="wiki-content-warning" aria-label="Content warnings">
+    <strong>Content notes:</strong> {warnings.join(", ")}
+  </aside>
+)}

@@ -1,0 +1,26 @@
+---
+import SiteLayout from "./SiteLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  currentPage?: string;
+  socialImage?: string;
+  socialImageAlt?: string;
+  noIndex?: boolean;
+}
+
+const { title, description, currentPage = "characters", socialImage, socialImageAlt, noIndex = false } = Astro.props;
+---
+
+<SiteLayout
+  title={`${title} | ImMalloy`}
+  description={description}
+  currentPage={currentPage}
+  socialImage={socialImage}
+  socialImageAlt={socialImageAlt}
+  noIndex={noIndex}
+  wide
+>
+  <slot />
+</SiteLayout>

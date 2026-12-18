@@ -1,0 +1,34 @@
+---
+interface Artwork {
+  image: string;
+  alt: string;
+  caption?: string;
+  credit?: { name: string; url?: string };
+}
+
+const { artwork, title = "Artwork" } = Astro.props as { artwork: Artwork[]; title?: string };
+---
+
+{artwork.length > 0 && (
+  <section class="wiki-artwork" aria-labelledby="artwork-heading">
+    <h2 id="artwork-heading">{title}</h2>
+    <ul>
+      {artwork.map(({ image, alt, caption, credit }) => (
+        <li>
+          <figure>
+            <img src={image} alt={alt} loading="lazy" />
+            {(caption || credit) && (
+              <figcaption>
+                {caption}
+                {caption && credit && <span> · </span>}
+                {credit && (
+                  credit.url ? <a href={credit.url} target="_blank" rel="noreferrer">Art by {credit.name}</a> : `Art by ${credit.name}`
+                )}
+              </figcaption>
+            )}
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

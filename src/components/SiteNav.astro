@@ -1,0 +1,24 @@
+---
+import { navigation } from "../data/site";
+
+interface Props { currentPage?: string }
+const { currentPage = "" } = Astro.props;
+---
+
+<header class="site-topbar">
+  <div class="window-controls" aria-hidden="true">
+    <span class="window-control window-control--close"></span>
+    <span class="window-control window-control--minimize"></span>
+    <span class="window-control window-control--maximize"></span>
+  </div>
+  <div class="window-titlebar">
+    <a class="wordmark" href="/" aria-label="ImMalloy home">ImMalloy</a>
+  </div>
+</header>
+<nav class="site-sidebar nav-bar" aria-label="Main navigation">
+  <div class="primary-nav">
+    {navigation.map(({ label, href }) => (
+      <a href={href} aria-current={currentPage === label.toLowerCase() ? "page" : undefined}>{label}</a>
+    ))}
+  </div>
+</nav>

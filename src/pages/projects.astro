@@ -1,0 +1,26 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { projects } from "../data/projects";
+import { sections } from "../data/site";
+
+const page = sections.projects;
+---
+
+<SiteLayout title={`${page.title} | ImMalloy`} description={page.description} currentPage="projects">
+  <main class="page-main section-main projects-main">
+    <section class="section-content projects-content" aria-labelledby="projects-title">
+      <h1 class="section-heading" id="projects-title">{page.title}</h1>
+      <ul class="project-grid">
+        {projects.map((project) => (
+          <li>
+            <a class="project-entry" href={project.url} target="_blank" rel="noopener noreferrer">
+              <img src={project.image} alt={project.imageAlt} loading="lazy" decoding="async" />
+              <span class="project-name">{project.name}</span>
+              {project.description && <span class="project-description">{project.description}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</SiteLayout>

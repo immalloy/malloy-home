@@ -1,0 +1,98 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { formatBlogDate, getBlogPosts } from "../../utils/blog";
+
+export const prerender = true;
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  older?: CollectionEntry<"blog">;
+  newer?: CollectionEntry<"blog">;
+}
+
+export async function getStaticPaths() {
+  const posts = await getBlogPosts();
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      older: posts[index + 1],
+      newer: posts[index - 1],
+    },
+  }));
+}
+
+const { post, older, newer } = Astro.props as Props;
+const { Content } = await render(post);
+const canonicalUrl = `/blog/${post.id}/`;
+---
+
+<SiteLayout
+  title={`${post.data.title} | ImMalloy`}
+  description={post.data.description}
+  currentPage="blog"
+  canonicalUrl={canonicalUrl}
+  socialImage={post.data.cover}
+  socialImageAlt={post.data.coverAlt}
+  socialType="article"
+  publishedDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  tags={post.data.tags}
+  noIndex={post.data.draft && import.meta.env.DEV}
+>
+  <main class="page-main section-main">
+    <article class="section-content post-article">
+      <a class="post-back-link" href="/blog/">
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path d="m14 18-6-6 6-6" />
+          <path d="M8 12h12" />
+        </svg>
+        <span>Go back</span>
+      </a>
+      <header class="post-header">
+        <h1 class="section-heading">{post.data.title}</h1>
+        <p class="section-description">{post.data.description}</p>
+        <div class="post-meta">
+          <time datetime={post.data.pubDate.toISOString()}>{formatBlogDate(post.data.pubDate)}</time>
+          {post.data.updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Updated <time datetime={post.data.updatedDate.toISOString()}>{formatBlogDate(post.data.updatedDate)}</time></span>
+            </>
+          )}
+        </div>
+      </header>
+
+      {post.data.cover && <img class="post-cover" src={post.data.cover} alt={post.data.coverAlt ?? ""} />}
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <nav class="post-navigation" aria-label="Post navigation">
+        {older ? (
+          <a class="post-navigation-item" rel="prev" href={`/blog/${older.id}/`}>
+            <span>Previous</span>
+            <strong>{older.data.title}</strong>
+          </a>
+        ) : (
+          <span class="post-navigation-item post-navigation-disabled" aria-disabled="true">Previous</span>
+        )}
+        <span class="post-navigation-item post-navigation-current" aria-current="page">
+          <span>Current</span>
+          <strong>{post.data.title}</strong>
+        </span>
+        {newer ? (
+          <a class="post-navigation-item" rel="next" href={`/blog/${newer.id}/`}>
+            <span>Next</span>
+            <strong>{newer.data.title}</strong>
+          </a>
+        ) : (
+          <span class="post-navigation-item post-navigation-disabled" aria-disabled="true">Next</span>
+        )}
+      </nav>
+    </article>
+  </main>
+</SiteLayout>

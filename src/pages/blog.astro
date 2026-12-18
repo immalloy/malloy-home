@@ -1,0 +1,40 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { CalendarRss } from "@lucide/astro";
+import { sections } from "../data/site";
+import { formatBlogDate, getBlogPosts } from "../utils/blog";
+
+export const prerender = true;
+
+const page = sections.blog;
+const posts = await getBlogPosts();
+---
+
+<SiteLayout title="Blog | ImMalloy" description={page.description} currentPage="blog">
+  <main class="page-main section-main">
+    <section class="section-content blog-index" aria-labelledby="blog-title">
+      <header class="blog-index-header">
+        <h1 class="section-heading" id="blog-title">{page.title}</h1>
+        <a class="blog-rss-link" href="/rss.xml" aria-label="RSS feed" title="RSS feed">
+          <CalendarRss size={24} aria-hidden="true" />
+        </a>
+      </header>
+
+      {posts.length > 0 ? (
+        <ol class="post-list">
+          {posts.map((post) => (
+            <li class="post-list-item">
+              <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+              <div class="post-list-meta">
+                <time datetime={post.data.pubDate.toISOString()}>{formatBlogDate(post.data.pubDate)}</time>
+              </div>
+              <p class="post-list-description">{post.data.description}</p>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="post-index-empty">{page.intro}</p>
+      )}
+    </section>
+  </main>
+</SiteLayout>

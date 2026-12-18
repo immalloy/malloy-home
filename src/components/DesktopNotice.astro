@@ -1,0 +1,41 @@
+<dialog class="desktop-notice" tabindex="-1" aria-labelledby="desktop-notice-title" aria-describedby="desktop-notice-copy">
+  <h2 id="desktop-notice-title">A quick note</h2>
+  <p id="desktop-notice-copy">This site is best seen on desktop.</p>
+  <form method="dialog">
+    <button type="submit" value="accept">Accept</button>
+  </form>
+</dialog>
+
+<script>
+  const setupDesktopNotice = () => {
+    const notice = document.querySelector<HTMLDialogElement>(".desktop-notice");
+    if (!notice || notice.dataset.initialized === "true") return;
+    notice.dataset.initialized = "true";
+
+    let accepted = false;
+
+    try {
+      accepted = localStorage.getItem("immalloy-desktop-notice") === "accepted";
+    } catch {
+      // Keep the notice usable if storage is unavailable.
+    }
+
+    if (!accepted) {
+      notice.showModal();
+      notice.focus({ preventScroll: true });
+    }
+
+    notice.addEventListener("close", () => {
+      if (notice.returnValue === "accept") {
+        try {
+          localStorage.setItem("immalloy-desktop-notice", "accepted");
+        } catch {
+          // The dialog still closes when storage is unavailable.
+        }
+      }
+    });
+  };
+
+  document.addEventListener("astro:page-load", setupDesktopNotice);
+  setupDesktopNotice();
+</script>

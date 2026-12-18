@@ -4,9 +4,17 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build"
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
-    "astro": "^7.2.0"
+    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@lucide/astro": "^1.91.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "wrangler": "^4.125.0"
   }
 }

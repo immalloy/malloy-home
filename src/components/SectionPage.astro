@@ -1,0 +1,121 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  intro: string | string[];
+  currentPage: string;
+  characterArt?: {
+    src: string;
+    alt: string;
+  };
+}
+
+const { title, description, intro, currentPage, characterArt } = Astro.props;
+const paragraphs = Array.isArray(intro) ? intro : [intro];
+---
+
+<SiteLayout title={`${title} | ImMalloy`} description={description} currentPage={currentPage}>
+  <main class="page-main section-main">
+    <section class="intro-panel section-content" aria-labelledby="page-title">
+      <h1 class="section-heading" id="page-title">{title}</h1>
+      <div class="section-copy">
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      {characterArt && (
+        <figure class="section-character-art">
+          <a
+            class="section-character-art__link"
+            href="https://x.com/yirumy01"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Art by yirumy01 on X (opens in a new tab)"
+          >
+            <img src={characterArt.src} alt={characterArt.alt} loading="lazy" decoding="async" />
+            <span class="section-character-art__tooltip" aria-hidden="true">Art by yirumy01</span>
+          </a>
+        </figure>
+      )}
+    </section>
+  </main>
+</SiteLayout>
+
+<style>
+  .section-character-art {
+    margin: var(--space-12) auto 0;
+  }
+
+  .section-character-art__link {
+    position: relative;
+    display: block;
+    width: min(100%, 500px);
+    margin-inline: auto;
+  }
+
+  .section-character-art__link img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .section-character-art__link:hover img,
+  .section-character-art__link:focus-visible img {
+    filter:
+      drop-shadow(1px 0 0 #fff)
+      drop-shadow(-1px 0 0 #fff)
+      drop-shadow(0 1px 0 #fff)
+      drop-shadow(0 -1px 0 #fff);
+  }
+
+  .section-character-art__tooltip {
+    position: absolute;
+    top: var(--tooltip-y, var(--space-4));
+    left: var(--tooltip-x, auto);
+    right: var(--tooltip-right, var(--space-4));
+    padding: var(--space-3) var(--space-5);
+    background: var(--color-header);
+    color: var(--color-link);
+    font-size: var(--font-size-metadata);
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .section-character-art__link:hover .section-character-art__tooltip,
+  .section-character-art__link:focus-visible .section-character-art__tooltip {
+    visibility: visible;
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const setupCharacterArtTooltip = () => {
+    document.querySelectorAll<HTMLAnchorElement>(".section-character-art__link:not([data-tooltip-ready])").forEach((link) => {
+      const tooltip = link.querySelector<HTMLElement>(".section-character-art__tooltip");
+      if (!tooltip) return;
+
+      link.dataset.tooltipReady = "true";
+      link.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") return;
+
+        const bounds = link.getBoundingClientRect();
+        const x = Math.max(0, Math.min(event.clientX - bounds.left + 14, bounds.width - tooltip.offsetWidth));
+        const y = Math.max(0, Math.min(event.clientY - bounds.top + 14, bounds.height - tooltip.offsetHeight));
+        link.style.setProperty("--tooltip-x", `${x}px`);
+        link.style.setProperty("--tooltip-y", `${y}px`);
+        link.style.setProperty("--tooltip-right", "auto");
+      });
+
+      link.addEventListener("pointerleave", () => {
+        link.style.removeProperty("--tooltip-x");
+        link.style.removeProperty("--tooltip-y");
+        link.style.removeProperty("--tooltip-right");
+      });
+    });
+  };
+
+  document.addEventListener("astro:page-load", setupCharacterArtTooltip);
+  setupCharacterArtTooltip();
+</script>
