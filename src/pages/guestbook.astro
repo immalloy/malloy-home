@@ -128,7 +128,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
       const data = await response.json() as { entries: Array<{ id: number; name: string; message: string; created_at: string }> };
       renderEntries(data.entries);
     } catch {
-      if (status) status.textContent = "The guestbook is unavailable right now. Please try again later.";
+      if (status) status.textContent = "";
     }
   };
 
@@ -228,13 +228,20 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
   .guestbook-field textarea {
     width: 100%;
     min-height: 44px;
-    border: 1px solid var(--color-action);
+    border: 0;
     border-radius: 0;
     padding: var(--space-5) var(--space-6);
     background: var(--color-page);
     color: var(--color-text);
     font: inherit;
     font-weight: var(--font-weight-body);
+    outline: none;
+    box-shadow: none;
+  }
+
+  .guestbook-field input:focus-visible,
+  .guestbook-field textarea:focus-visible {
+    box-shadow: inset 0 -2px var(--color-link);
   }
 
   .guestbook-field textarea {
@@ -302,7 +309,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
   :global(.guestbook-entry) {
     min-width: 0;
     padding: var(--space-9);
-    border: 1px solid var(--color-header);
     background: var(--color-window);
   }
 
