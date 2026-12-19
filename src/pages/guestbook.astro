@@ -11,9 +11,9 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
     <section class="section-content guestbook-content" aria-labelledby="guestbook-title">
       <h1 class="section-heading" id="guestbook-title">{title}</h1>
       <p class="guestbook-intro">Thanks for stopping by! Leave a note, say hi, or tell me what brought you here.</p>
-      <p class="guestbook-note">Guestbook entries are public. Please don’t share private information.</p>
+      <p class="guestbook-note" id="guestbook-note">Guestbook entries are public. Please don’t share private information.</p>
 
-      <form class="guestbook-form" id="guestbook-form">
+      <form class="guestbook-form" id="guestbook-form" aria-label="Sign the guestbook">
         <div class="guestbook-field-row">
           <label class="guestbook-field">
             <span>Name</span>
@@ -102,7 +102,9 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
       return;
     }
 
-    status.textContent = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+    status.textContent = entries.length === 50
+      ? "Showing the 50 most recent entries."
+      : `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
     for (const entry of entries) {
       const item = document.createElement("li");
       item.className = "guestbook-entry";
