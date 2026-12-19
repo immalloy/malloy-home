@@ -5,11 +5,17 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "cf:build": "cf build",
+    "cf:deploy": "cf deploy --prebuilt"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/mdx": "^8.1.6",
     "@lucide/astro": "^1.91.0",
     "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "cf": "^1.2.0"
   }
 }
