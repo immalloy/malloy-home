@@ -26,10 +26,10 @@ export const projects: Project[] = [
     imageAlt: "Mint Expansion title artwork.",
   },
   {
-    name: "Chromakit",
-    url: "https://gamebanana.com/tools/23053",
-    image: "/images/projects/chromakit.jpg",
-    imageAlt: "Chromakit interface for generating chromatic WAV files.",
+    name: "Days until Week 8",
+    url: "https://daysweek8.immalloy.com/",
+    image: "/images/projects/daysweek8.png",
+    imageAlt: "A screenshot of the Days Until Week 8 countdown website.",
   },
   {
     name: "Vs Memstar",

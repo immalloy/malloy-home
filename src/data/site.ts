@@ -8,6 +8,7 @@ export const navigation: SiteLink[] = [
   { label: "About", href: "/about/" },
   { label: "Projects", href: "/projects/" },
   { label: "Blog", href: "/blog/" },
+  { label: "Guestbook", href: "/guestbook/" },
   { label: "Socials", href: "/socials/" },
 ];
 

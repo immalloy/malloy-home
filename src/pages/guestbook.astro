@@ -1,0 +1,388 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const title = "Guestbook";
+const description = "Leave a note in ImMalloy's guestbook.";
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
+---
+
+<SiteLayout title={`${title} | ImMalloy`} description={description} currentPage="guestbook">
+  <main class="page-main section-main">
+    <section class="section-content guestbook-content" aria-labelledby="guestbook-title">
+      <h1 class="section-heading" id="guestbook-title">{title}</h1>
+      <p class="guestbook-intro">Thanks for stopping by! Leave a note, say hi, or tell me what brought you here.</p>
+      <p class="guestbook-note">Guestbook entries are public. Please don’t share private information.</p>
+
+      <form class="guestbook-form" id="guestbook-form">
+        <div class="guestbook-field-row">
+          <label class="guestbook-field">
+            <span>Name</span>
+            <input name="name" type="text" maxlength="40" autocomplete="nickname" required />
+          </label>
+          <label class="guestbook-field">
+            <span>Website <span class="guestbook-optional">(optional)</span></span>
+            <input name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com" maxlength="200" />
+          </label>
+        </div>
+        <label class="guestbook-field">
+          <span>Message</span>
+          <textarea name="message" rows="4" maxlength="1000" required></textarea>
+          <span class="guestbook-hint">Up to 1,000 characters.</span>
+        </label>
+        <label class="guestbook-trap" aria-hidden="true" tabindex="-1">
+          Leave this field empty
+          <input name="company" type="text" autocomplete="off" tabindex="-1" />
+        </label>
+        {turnstileSiteKey ? (
+          <div class="guestbook-verification" id="guestbook-verification" data-sitekey={turnstileSiteKey}></div>
+        ) : (
+          <p class="guestbook-setup-note">Signing will be available after the guestbook is connected.</p>
+        )}
+        <div class="guestbook-form-actions">
+          <p class="guestbook-status" id="guestbook-form-status" role="status" aria-live="polite"></p>
+          <button type="submit" disabled={!turnstileSiteKey}>Sign guestbook</button>
+        </div>
+      </form>
+
+      <section class="guestbook-entries" aria-labelledby="guestbook-entries-title">
+        <h2 class="guestbook-entries-title" id="guestbook-entries-title">Guestbook entries</h2>
+        <p class="guestbook-list-status" id="guestbook-list-status" role="status" aria-live="polite">Loading entries…</p>
+        <ol class="guestbook-list" id="guestbook-list"></ol>
+      </section>
+    </section>
+  </main>
+</SiteLayout>
+
+<script>
+  type TurnstileApi = {
+    render: (container: HTMLElement, options: {
+      sitekey: string;
+      theme: "dark";
+      callback: (token: string) => void;
+      "expired-callback": () => void;
+      "error-callback": () => void;
+    }) => string;
+    reset: (widgetId: string) => void;
+  };
+
+  const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
+  const getTurnstile = () => (window as Window & { turnstile?: TurnstileApi }).turnstile;
+  let turnstileWidgetId = "";
+  let turnstileToken = "";
+  let turnstileLoad: Promise<void> | undefined;
+
+  const loadTurnstile = () => {
+    if (getTurnstile()) return Promise.resolve();
+    if (turnstileLoad) return turnstileLoad;
+
+    turnstileLoad = new Promise<void>((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>("script[data-guestbook-turnstile]");
+      const script = existing ?? document.createElement("script");
+      script.addEventListener("load", () => resolve(), { once: true });
+      script.addEventListener("error", () => reject(new Error("Could not load the spam check.")), { once: true });
+      if (!existing) {
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.dataset.guestbookTurnstile = "true";
+        document.head.append(script);
+      }
+    });
+    return turnstileLoad;
+  };
+
+  const renderEntries = (entries: Array<{ id: number; name: string; website: string | null; message: string; created_at: string }>) => {
+    const list = document.querySelector<HTMLOListElement>("#guestbook-list");
+    const status = document.querySelector<HTMLElement>("#guestbook-list-status");
+    if (!list || !status) return;
+
+    list.replaceChildren();
+    if (entries.length === 0) {
+      status.textContent = "No entries yet. Be the first to sign!";
+      return;
+    }
+
+    status.textContent = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+    for (const entry of entries) {
+      const item = document.createElement("li");
+      item.className = "guestbook-entry";
+
+      const header = document.createElement("div");
+      header.className = "guestbook-entry-header";
+      const name = document.createElement("h3");
+      name.className = "guestbook-entry-name";
+      name.textContent = entry.name;
+      header.append(name);
+
+      if (entry.website) {
+        const website = document.createElement("a");
+        website.className = "guestbook-entry-website";
+        website.href = entry.website;
+        website.target = "_blank";
+        website.rel = "noopener noreferrer";
+        website.textContent = "Website";
+        website.setAttribute("aria-label", `${entry.name}'s website (opens in a new tab)`);
+        header.append(website);
+      }
+
+      const time = document.createElement("time");
+      time.className = "guestbook-entry-date";
+      time.dateTime = entry.created_at;
+      const date = new Date(entry.created_at);
+      time.textContent = Number.isNaN(date.valueOf()) ? "" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+      header.append(time);
+
+      const message = document.createElement("p");
+      message.className = "guestbook-entry-message";
+      message.textContent = entry.message;
+
+      item.append(header, message);
+      list.append(item);
+    }
+  };
+
+  const loadEntries = async () => {
+    const status = document.querySelector<HTMLElement>("#guestbook-list-status");
+    try {
+      const response = await fetch("/api/guestbook", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Could not load entries.");
+      const data = await response.json() as { entries: Array<{ id: number; name: string; website: string | null; message: string; created_at: string }> };
+      renderEntries(data.entries);
+    } catch {
+      if (status) status.textContent = "The guestbook is unavailable right now. Please try again later.";
+    }
+  };
+
+  const setupGuestbook = async () => {
+    const form = document.querySelector<HTMLFormElement>("#guestbook-form");
+    const verification = document.querySelector<HTMLElement>("#guestbook-verification");
+    if (!form || form.dataset.initialized === "true") return;
+    form.dataset.initialized = "true";
+
+    const submit = form.querySelector<HTMLButtonElement>("button[type='submit']");
+    const formStatus = document.querySelector<HTMLElement>("#guestbook-form-status");
+    await loadEntries();
+    if (!turnstileSiteKey || !verification || !submit) return;
+
+    try {
+      await loadTurnstile();
+      const turnstile = getTurnstile();
+      if (!turnstile) throw new Error("The spam check did not start.");
+      turnstileWidgetId = turnstile.render(verification, {
+        sitekey: turnstileSiteKey,
+        theme: "dark",
+        callback: (token) => { turnstileToken = token; },
+        "expired-callback": () => { turnstileToken = ""; },
+        "error-callback": () => { turnstileToken = ""; },
+      });
+    } catch {
+      submit.disabled = true;
+      if (formStatus) formStatus.textContent = "The spam check could not load. Please refresh and try again.";
+      return;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!turnstileToken) {
+        if (formStatus) formStatus.textContent = "Please complete the spam check before signing.";
+        return;
+      }
+
+      submit.disabled = true;
+      if (formStatus) formStatus.textContent = "Adding your entry…";
+      const values = new FormData(form);
+      try {
+        const response = await fetch("/api/guestbook", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            name: values.get("name"),
+            website: values.get("website"),
+            message: values.get("message"),
+            company: values.get("company"),
+            turnstileToken,
+          }),
+        });
+        const result = await response.json() as { error?: string };
+        if (!response.ok) throw new Error(result.error ?? "Your entry could not be added.");
+        form.reset();
+        turnstileToken = "";
+        if (turnstileWidgetId) getTurnstile()?.reset(turnstileWidgetId);
+        if (formStatus) formStatus.textContent = "Thanks for signing the guestbook!";
+        await loadEntries();
+      } catch (error) {
+        if (formStatus) formStatus.textContent = error instanceof Error ? error.message : "Your entry could not be added. Please try again.";
+        turnstileToken = "";
+        if (turnstileWidgetId) getTurnstile()?.reset(turnstileWidgetId);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  };
+
+  document.addEventListener("astro:page-load", setupGuestbook);
+  setupGuestbook();
+</script>
+
+<style>
+  .guestbook-content {
+    width: 100%;
+    max-width: none;
+  }
+
+  .guestbook-intro {
+    margin: 0;
+    max-width: var(--measure-reading);
+  }
+
+  .guestbook-note {
+    margin: var(--space-5) 0 0;
+    color: var(--color-muted);
+    font-size: var(--font-size-compact);
+  }
+
+  .guestbook-form {
+    display: grid;
+    gap: var(--space-7);
+    max-width: 720px;
+    margin-top: var(--space-12);
+    padding: var(--space-9);
+    background: var(--color-window);
+  }
+
+  .guestbook-field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-7);
+  }
+
+  .guestbook-field {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-3);
+    font-weight: var(--font-weight-subheading);
+  }
+
+  .guestbook-field input,
+  .guestbook-field textarea {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--color-action);
+    border-radius: 0;
+    padding: var(--space-5) var(--space-6);
+    background: var(--color-page);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: var(--font-weight-body);
+  }
+
+  .guestbook-field textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  .guestbook-field input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .guestbook-optional,
+  .guestbook-hint {
+    color: var(--color-muted);
+    font-size: var(--font-size-metadata);
+    font-weight: var(--font-weight-body);
+  }
+
+  .guestbook-hint {
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  .guestbook-trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .guestbook-verification {
+    min-height: 65px;
+  }
+
+  .guestbook-setup-note,
+  .guestbook-status,
+  .guestbook-list-status {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--font-size-compact);
+  }
+
+  .guestbook-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .guestbook-status:not(:empty) {
+    flex: 1 1 220px;
+  }
+
+  .guestbook-entries {
+    max-width: 720px;
+    margin-top: var(--space-13);
+  }
+
+  .guestbook-entries-title {
+    margin: 0 0 var(--space-7);
+    font-size: var(--font-size-subheading);
+    font-weight: var(--font-weight-subheading);
+  }
+
+  .guestbook-list {
+    display: grid;
+    gap: var(--space-7);
+    margin: var(--space-7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guestbook-entry {
+    min-width: 0;
+    padding: var(--space-9);
+    border: 1px solid var(--color-header);
+    background: var(--color-window);
+  }
+
+  .guestbook-entry-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .guestbook-entry-name {
+    margin: 0;
+    font-size: var(--font-size-subheading);
+    font-weight: var(--font-weight-subheading);
+  }
+
+  .guestbook-entry-date,
+  .guestbook-entry-website {
+    color: var(--color-muted);
+    font-size: var(--font-size-metadata);
+  }
+
+  .guestbook-entry-message {
+    margin: var(--space-5) 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 560px) {
+    .guestbook-form { padding: var(--space-7); }
+    .guestbook-field-row { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

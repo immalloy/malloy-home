@@ -12,6 +12,9 @@
     if (!notice || notice.dataset.initialized === "true") return;
     notice.dataset.initialized = "true";
 
+    const desktopViewport = window.matchMedia("(min-width: 641px)");
+    if (!desktopViewport.matches) return;
+
     let accepted = false;
 
     try {
@@ -33,6 +36,10 @@
           // The dialog still closes when storage is unavailable.
         }
       }
+    });
+
+    desktopViewport.addEventListener("change", ({ matches }) => {
+      if (!matches && notice.open) notice.close();
     });
   };
 
