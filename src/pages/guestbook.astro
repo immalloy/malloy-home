@@ -351,33 +351,33 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
     list-style: none;
   }
 
-  .guestbook-entry {
+  :global(.guestbook-entry) {
     min-width: 0;
     padding: var(--space-9);
     border: 1px solid var(--color-header);
     background: var(--color-window);
   }
 
-  .guestbook-entry-header {
+  :global(.guestbook-entry-header) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-3) var(--space-6);
   }
 
-  .guestbook-entry-name {
+  :global(.guestbook-entry-name) {
     margin: 0;
     font-size: var(--font-size-subheading);
     font-weight: var(--font-weight-subheading);
   }
 
-  .guestbook-entry-date,
-  .guestbook-entry-website {
+  :global(.guestbook-entry-date),
+  :global(.guestbook-entry-website) {
     color: var(--color-muted);
     font-size: var(--font-size-metadata);
   }
 
-  .guestbook-entry-message {
+  :global(.guestbook-entry-message) {
     margin: var(--space-5) 0 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
