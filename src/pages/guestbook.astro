@@ -81,7 +81,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
     return turnstileLoad;
   };
 
-  const renderEntries = (entries: Array<{ id: number; name: string; website: string | null; message: string; created_at: string }>) => {
+  const renderEntries = (entries: Array<{ id: number; name: string; message: string; created_at: string }>) => {
     const list = document.querySelector<HTMLOListElement>("#guestbook-list");
     const status = document.querySelector<HTMLElement>("#guestbook-list-status");
     if (!list || !status) return;
@@ -92,9 +92,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
       return;
     }
 
-    status.textContent = entries.length === 50
-      ? "Showing the 50 most recent entries."
-      : `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+    status.textContent = "";
     for (const entry of entries) {
       const item = document.createElement("li");
       item.className = "guestbook-entry";
@@ -127,7 +125,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
     try {
       const response = await fetch("/api/guestbook", { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("Could not load entries.");
-      const data = await response.json() as { entries: Array<{ id: number; name: string; website: string | null; message: string; created_at: string }> };
+      const data = await response.json() as { entries: Array<{ id: number; name: string; message: string; created_at: string }> };
       renderEntries(data.entries);
     } catch {
       if (status) status.textContent = "The guestbook is unavailable right now. Please try again later.";

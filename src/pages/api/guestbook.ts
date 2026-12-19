@@ -4,7 +4,6 @@ import { env } from "cloudflare:workers";
 interface GuestbookEntry {
   id: number;
   name: string;
-  website: string | null;
   message: string;
   created_at: string;
 }
@@ -25,7 +24,7 @@ export const prerender = false;
 export const GET: APIRoute = async () => {
   try {
     const { results } = await env.GUESTBOOK_DB
-      .prepare("SELECT id, name, website, message, created_at FROM guestbook_entries ORDER BY created_at DESC, id DESC LIMIT 50")
+      .prepare("SELECT id, name, message, created_at FROM guestbook_entries ORDER BY created_at DESC, id DESC LIMIT 50")
       .all<GuestbookEntry>();
     return json({ entries: results });
   } catch {
@@ -57,22 +56,10 @@ export const POST: APIRoute = async ({ request }) => {
 
   const name = isString(body.name) ? body.name.trim() : "";
   const message = isString(body.message) ? body.message.trim() : "";
-  const websiteInput = isString(body.website) ? body.website.trim() : "";
   const turnstileToken = isString(body.turnstileToken) ? body.turnstileToken : "";
 
   if (name.length < 1 || name.length > 40) return json({ error: "Use a name between 1 and 40 characters." }, 400);
   if (message.length < 1 || message.length > 1000) return json({ error: "Use a message between 1 and 1,000 characters." }, 400);
-
-  let website: string | null = null;
-  if (websiteInput) {
-    try {
-      const parsed = new URL(websiteInput);
-      if (parsed.protocol !== "https:" || parsed.username || parsed.password || websiteInput.length > 200) throw new Error();
-      website = parsed.toString();
-    } catch {
-      return json({ error: "Enter a valid HTTPS website, or leave that field blank." }, 400);
-    }
-  }
 
   if (!turnstileToken || !env.TURNSTILE_SECRET_KEY) {
     return json({ error: "The spam check is not available yet. Please try again later." }, 503);
@@ -91,12 +78,12 @@ export const POST: APIRoute = async ({ request }) => {
     if (!result.success) return json({ error: "Please complete the spam check and try again." }, 400);
 
     const inserted = await env.GUESTBOOK_DB
-      .prepare("INSERT INTO guestbook_entries (name, website, message) VALUES (?, ?, ?)")
-      .bind(name, website, message)
+      .prepare("INSERT INTO guestbook_entries (name, message) VALUES (?, ?)")
+      .bind(name, message)
       .run();
     const id = inserted.meta.last_row_id;
     const entry = await env.GUESTBOOK_DB
-      .prepare("SELECT id, name, website, message, created_at FROM guestbook_entries WHERE id = ?")
+      .prepare("SELECT id, name, message, created_at FROM guestbook_entries WHERE id = ?")
       .bind(id)
       .first<GuestbookEntry>();
     if (!entry) throw new Error("The guestbook entry could not be loaded.");
