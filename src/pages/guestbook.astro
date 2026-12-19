@@ -10,24 +10,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
   <main class="page-main section-main">
     <section class="section-content guestbook-content" aria-labelledby="guestbook-title">
       <h1 class="section-heading" id="guestbook-title">{title}</h1>
-      <p class="guestbook-intro">Thanks for stopping by! Leave a note, say hi, or tell me what brought you here.</p>
-      <p class="guestbook-note" id="guestbook-note">Guestbook entries are public. Please don’t share private information.</p>
-
       <form class="guestbook-form" id="guestbook-form" aria-label="Sign the guestbook">
-        <div class="guestbook-field-row">
-          <label class="guestbook-field">
-            <span>Name</span>
-            <input name="name" type="text" maxlength="40" autocomplete="nickname" required />
-          </label>
-          <label class="guestbook-field">
-            <span>Website <span class="guestbook-optional">(optional)</span></span>
-            <input name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com" maxlength="200" />
-          </label>
-        </div>
+        <label class="guestbook-field">
+          <span>Name</span>
+          <input name="name" type="text" maxlength="40" autocomplete="nickname" required />
+        </label>
         <label class="guestbook-field">
           <span>Message</span>
           <textarea name="message" rows="4" maxlength="1000" required></textarea>
-          <span class="guestbook-hint">Up to 1,000 characters.</span>
         </label>
         <label class="guestbook-trap" aria-hidden="true" tabindex="-1">
           Leave this field empty
@@ -98,7 +88,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
     list.replaceChildren();
     if (entries.length === 0) {
-      status.textContent = "No entries yet. Be the first to sign!";
+      status.textContent = "";
       return;
     }
 
@@ -115,17 +105,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
       name.className = "guestbook-entry-name";
       name.textContent = entry.name;
       header.append(name);
-
-      if (entry.website) {
-        const website = document.createElement("a");
-        website.className = "guestbook-entry-website";
-        website.href = entry.website;
-        website.target = "_blank";
-        website.rel = "noopener noreferrer";
-        website.textContent = "Website";
-        website.setAttribute("aria-label", `${entry.name}'s website (opens in a new tab)`);
-        header.append(website);
-      }
 
       const time = document.createElement("time");
       time.className = "guestbook-entry-date";
@@ -199,7 +178,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             name: values.get("name"),
-            website: values.get("website"),
             message: values.get("message"),
             company: values.get("company"),
             turnstileToken,
@@ -232,17 +210,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
     max-width: none;
   }
 
-  .guestbook-intro {
-    margin: 0;
-    max-width: var(--measure-reading);
-  }
-
-  .guestbook-note {
-    margin: var(--space-5) 0 0;
-    color: var(--color-muted);
-    font-size: var(--font-size-compact);
-  }
-
   .guestbook-form {
     display: grid;
     gap: var(--space-7);
@@ -250,12 +217,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
     margin-top: var(--space-12);
     padding: var(--space-9);
     background: var(--color-window);
-  }
-
-  .guestbook-field-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-7);
   }
 
   .guestbook-field {
@@ -286,17 +247,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
   .guestbook-field input::placeholder {
     color: var(--color-muted);
     opacity: 1;
-  }
-
-  .guestbook-optional,
-  .guestbook-hint {
-    color: var(--color-muted);
-    font-size: var(--font-size-metadata);
-    font-weight: var(--font-weight-body);
-  }
-
-  .guestbook-hint {
-    margin-top: calc(-1 * var(--space-2));
   }
 
   .guestbook-trap {
@@ -371,8 +321,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
     font-weight: var(--font-weight-subheading);
   }
 
-  :global(.guestbook-entry-date),
-  :global(.guestbook-entry-website) {
+  :global(.guestbook-entry-date) {
     color: var(--color-muted);
     font-size: var(--font-size-metadata);
   }
@@ -385,6 +334,5 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
   @media (max-width: 560px) {
     .guestbook-form { padding: var(--space-7); }
-    .guestbook-field-row { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
